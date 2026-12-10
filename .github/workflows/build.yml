@@ -281,8 +281,8 @@ jobs:
           ref: v1.7.1
           path: gyroflow
 
-      - name: Cache Gyroflow's build dependencies (Qt, OpenCV, ffmpeg, MDK)
-        uses: actions/cache@v5.1.0
+      - name: Restore Gyroflow's build dependencies (Qt, OpenCV, ffmpeg, MDK)
+        uses: actions/cache/restore@v5.1.0
         with:
           path: gyroflow/ext
           key: gyroflow-ext-${{ env.GYROFLOW_VERSION }}-arm64
@@ -300,9 +300,19 @@ jobs:
           mkdir -p resources/camera_presets
           curl -fsSL -o resources/camera_presets/profiles.cbor.gz \
             "https://github.com/gyroflow/lens_profiles/releases/download/${LENS_PROFILES_VERSION}/profiles.cbor.gz"
+          sed -i 's/",tegra_hal,png"/",png"/' _scripts/common.just
+          perl -pi -e 's{^(\s*)cp -f "\$QT_DIR/lib/libicu\w+\.so\.56"\s+"\$TARGET/lib/"\s*$}{$1cp -f \$QT_DIR/lib/libicu*.so.* "\$TARGET/lib/" || true\n}' _scripts/linux.just
+          grep -c 'libicu\*' _scripts/linux.just
           just install-deps
           just -f _scripts/linux.just deploy || [ -f _deployment/_binaries/Gyroflow-linux-arm64.tar.gz ]
           mv _deployment/_binaries/Gyroflow-linux-arm64.tar.gz ../gyroflow-linux-arm64.tar.gz
+
+      - name: Save Gyroflow's build dependencies, whatever the build did
+        if: always()
+        uses: actions/cache/save@v5.1.0
+        with:
+          path: gyroflow/ext
+          key: gyroflow-ext-${{ env.GYROFLOW_VERSION }}-arm64
 
       - name: Sanity-check archive
         run: |
