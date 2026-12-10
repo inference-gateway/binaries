@@ -301,7 +301,6 @@ jobs:
           curl -fsSL -o resources/camera_presets/profiles.cbor.gz \
             "https://github.com/gyroflow/lens_profiles/releases/download/${LENS_PROFILES_VERSION}/profiles.cbor.gz"
           sed -i 's/",tegra_hal,png"/",png"/' _scripts/common.just
-          # The arm64 Qt from aqt ships no ICU 56 libraries by name: copy whichever ICU libraries it has
           perl -pi -e 's{^(\s*)cp -f "\$QT_DIR/lib/libicu\w+\.so\.56"\s+"\$TARGET/lib/"\s*$}{$1cp -f \$QT_DIR/lib/libicu*.so.* "\$TARGET/lib/" || true\n}' _scripts/linux.just
           grep -c 'libicu\*' _scripts/linux.just
           just install-deps
