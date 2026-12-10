@@ -300,6 +300,8 @@ jobs:
           mkdir -p resources/camera_presets
           curl -fsSL -o resources/camera_presets/profiles.cbor.gz \
             "https://github.com/gyroflow/lens_profiles/releases/download/${LENS_PROFILES_VERSION}/profiles.cbor.gz"
+          # vcpkg's OpenCV builds the tegra_hal (carotene) library only with its carotene feature, which upstream does not ask for, yet links it on Linux arm64
+          sed -i 's/",tegra_hal,png"/",png"/' _scripts/common.just
           just install-deps
           just -f _scripts/linux.just deploy || [ -f _deployment/_binaries/Gyroflow-linux-arm64.tar.gz ]
           mv _deployment/_binaries/Gyroflow-linux-arm64.tar.gz ../gyroflow-linux-arm64.tar.gz
