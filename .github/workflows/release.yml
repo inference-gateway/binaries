@@ -135,7 +135,6 @@ jobs:
         run: |
           cd dist
           chmod +x whisper-cli-* ffmpeg-* llama-tts-*
-          # checksum everything but the checksum file itself
           sha256sum whisper-cli-* ffmpeg-* llama-tts-* gyroflow-* | grep -v checksums.txt > checksums.txt
 
       - name: Verify all assets present
