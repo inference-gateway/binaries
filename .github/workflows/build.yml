@@ -288,6 +288,10 @@ jobs:
           key: gyroflow-ext-${{ env.GYROFLOW_VERSION }}-arm64
 
       - name: Build Gyroflow (upstream build script, native arm64)
+        env:
+          # Upstream's deploy profile links with fat LTO in one codegen unit, which the 16 GB runner cannot hold
+          CARGO_PROFILE_DEPLOY_LTO: thin
+          CARGO_PROFILE_DEPLOY_CODEGEN_UNITS: '4'
         run: |
           set -euo pipefail
           sudo apt-get update
