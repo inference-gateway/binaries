@@ -267,3 +267,51 @@ jobs:
           path: ${{ matrix.binary }}-${{ matrix.platform.os }}-${{ matrix.platform.arch }}*
           if-no-files-found: error
           retention-days: 1
+
+  gyroflow:
+    name: Build gyroflow linux-arm64
+    runs-on: ubuntu-24.04-arm
+    env:
+      GYROFLOW_VERSION: v1.7.1
+      LENS_PROFILES_VERSION: v41
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: gyroflow/gyroflow
+          ref: v1.7.1
+          path: gyroflow
+
+      - name: Cache Gyroflow's build dependencies (Qt, OpenCV, ffmpeg, MDK)
+        uses: actions/cache@v5.1.0
+        with:
+          path: gyroflow/ext
+          key: gyroflow-ext-${{ env.GYROFLOW_VERSION }}-arm64
+
+      - name: Build Gyroflow (upstream build script, native arm64)
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends just
+          rustup update stable
+          cd gyroflow
+          mkdir -p resources/camera_presets
+          curl -fsSL -o resources/camera_presets/profiles.cbor.gz \
+            "https://github.com/gyroflow/lens_profiles/releases/download/${LENS_PROFILES_VERSION}/profiles.cbor.gz"
+          just install-deps
+          # shortcut: deploy packages the tar.gz and then fails on the AppImage step, whose builder only exists in upstream's docker build. Upgrade when the AppImage is wanted.
+          just -f _scripts/linux.just deploy || [ -f _deployment/_binaries/Gyroflow-linux-arm64.tar.gz ]
+          mv _deployment/_binaries/Gyroflow-linux-arm64.tar.gz ../gyroflow-linux-arm64.tar.gz
+
+      - name: Sanity-check archive
+        run: |
+          set -euo pipefail
+          mkdir check && tar -xzf gyroflow-linux-arm64.tar.gz -C check
+          test -f check/Gyroflow/camera_presets/profiles.cbor.gz
+          QT_QPA_PLATFORM=offscreen LD_LIBRARY_PATH=check/Gyroflow/lib check/Gyroflow/gyroflow --version
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: binaries-linux-arm64-gyroflow
+          path: gyroflow-linux-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 1
