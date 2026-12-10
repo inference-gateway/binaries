@@ -66,6 +66,7 @@
           { "path": "dist/llama-tts-linux-arm64" },
           { "path": "dist/llama-tts-darwin-arm64" },
           { "path": "dist/llama-tts-windows-amd64.exe" },
+          { "path": "dist/gyroflow-linux-arm64.tar.gz" },
           { "path": "dist/checksums.txt" }
         ]
       }

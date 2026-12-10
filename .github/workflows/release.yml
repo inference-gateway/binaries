@@ -135,8 +135,7 @@ jobs:
         run: |
           cd dist
           chmod +x whisper-cli-* ffmpeg-* llama-tts-*
-          # checksum everything but the checksum file itself
-          sha256sum whisper-cli-* ffmpeg-* llama-tts-* | grep -v checksums.txt > checksums.txt
+          sha256sum whisper-cli-* ffmpeg-* llama-tts-* gyroflow-* | grep -v checksums.txt > checksums.txt
 
       - name: Verify all assets present
         run: |
@@ -155,6 +154,7 @@ jobs:
             llama-tts-linux-arm64 \
             llama-tts-darwin-arm64 \
             llama-tts-windows-amd64.exe \
+            gyroflow-linux-arm64.tar.gz \
             checksums.txt; do
             if [ ! -f "$f" ]; then
               echo "::error::missing release asset: $f"
