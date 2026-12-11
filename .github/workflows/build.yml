@@ -294,7 +294,8 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends just libpng-dev
+          sudo apt-get install -y --no-install-recommends just
+          sudo apt-get install -y libpng-dev libfontconfig-dev libfreetype-dev libx11-dev libxft-dev libxext-dev autoconf libtool libglfw3 libgles2-mesa-dev libxrandr-dev libxi-dev libxcursor-dev libxdamage-dev libxinerama-dev libxxf86vm-dev libdbus-1-dev libxtst-dev libsystemd-dev cmake ninja-build
           rustup update stable
           cd gyroflow
           mkdir -p resources/camera_presets
