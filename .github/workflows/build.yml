@@ -303,6 +303,8 @@ jobs:
           sed -i 's/",tegra_hal,png"/",png"/' _scripts/common.just
           perl -pi -e 's{^(\s*)cp -f "\$QT_DIR/lib/libicu\w+\.so\.56"\s+"\$TARGET/lib/"\s*$}{$1cp -f \$QT_DIR/lib/libicu*.so.* "\$TARGET/lib/" || true\n}' _scripts/linux.just
           grep -c 'libicu\*' _scripts/linux.just
+          perl -pi -e 's{^(\s*cp -f "\$CARGO_TARGET/libmdk-(?:braw|r3d)\.so"\s+"\$TARGET/lib/")\s*$}{$1 || true\n}' _scripts/linux.just
+          test "$(grep -c 'libmdk-.*|| true' _scripts/linux.just)" = 2
           just install-deps
           just -f _scripts/linux.just deploy || [ -f _deployment/_binaries/Gyroflow-linux-arm64.tar.gz ]
           mv _deployment/_binaries/Gyroflow-linux-arm64.tar.gz ../gyroflow-linux-arm64.tar.gz
