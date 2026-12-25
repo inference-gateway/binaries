@@ -282,7 +282,7 @@ jobs:
           path: gyroflow
 
       - name: Restore Gyroflow's build dependencies (Qt, OpenCV, ffmpeg, MDK)
-        uses: actions/cache/restore@v5.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: gyroflow/ext
           key: gyroflow-ext-${{ env.GYROFLOW_VERSION }}-arm64
@@ -312,7 +312,7 @@ jobs:
 
       - name: Save Gyroflow's build dependencies, whatever the build did
         if: always()
-        uses: actions/cache/save@v5.1.0
+        uses: actions/cache/save@v6.1.0
         with:
           path: gyroflow/ext
           key: gyroflow-ext-${{ env.GYROFLOW_VERSION }}-arm64
